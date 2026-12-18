@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who’s your godly parent? | Camp Half-Blood</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091e29;color:#fff6dc;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+.sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 90%,#467671,transparent 75%),linear-gradient(#081726,#17404a)}
+svg{position:absolute;bottom:0;width:100%;height:100%}
+nav,main{margin:auto;width:min(92%,680px)}
+nav{display:flex;justify-content:space-between;padding:22px 0;align-items:center}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+small,.label{font:bold 11px system-ui;letter-spacing:2px;text-transform:uppercase;color:#f7ca81}
+main{text-align:center;padding:3vh 0 50px}
+h1,h2{font:normal clamp(36px,6vw,57px)/1.1 Georgia,serif;margin:12px 0}
+h2{font-size:clamp(25px,4vw,33px);margin:24px 0;outline:none}
+section{margin:28px auto 16px;background:#fff7e6;color:#142e35;padding:clamp(20px,5vw,40px);border-radius:18px;box-shadow:0 20px 60px #00121c66}
+.row{display:flex;justify-content:space-between;align-items:center;color:#855120;font-size:13px;font-weight:bold}
+progress{display:block;width:100%;height:6px;accent-color:#b26924;margin-top:12px}
+button{font:inherit;cursor:pointer;color:inherit}
+.answer{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid #d5c6ab;border-radius:10px;margin-top:12px;padding:16px}
+.answer b{border-radius:50%;background:#efe2c7;flex:0 0 34px;text-align:center;line-height:34px;font-family:Georgia}
+.answer:hover,.answer[aria-pressed=true],.restart{background:#14484b;color:white}
+.answer b{color:#734717}
+.back{background:none;padding:4px;border:0;text-decoration:underline}
+.restart{border:none;padding:12px 25px;border-radius:24px;margin-top:12px}
+p{max-width:52ch;margin:12px auto}
+.note{font-size:14px;color:#ddeae5;text-shadow:0 1px 4px #001722}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+<defs>
+<pattern id="stars" width="237" height="181" patternUnits="userSpaceOnUse">
+<g fill="#ffe3ab"><circle cx="15" cy="73" r="1"/><circle cx="162" cy="22" r=".7"/><circle cx="102" cy="140" r="1.3"/><path d="M204 97l1 5 4 1-4 1-1 5-1-5-4-1 4-1z"/></g>
+</pattern>
+<path id="pine" d="M0 0l-14 35 7-3-16 32 11-4-18 34h60L12 60l11 4L7 32l7 3z"/>
+</defs>
+<path fill="url(#stars)" d="M0 0h1200v800H0z"/>
+<circle cx="970" cy="229" r="76" fill="#ffd591"/>
+<path fill="#346065" d="M0 390L170 224 310 400 780 440 1000 276 1050 310 1200 190V800H0Z"/>
+<path fill="#183e45" d="M0 290L245 510 720 620 1200 333V800H0Z"/>
+<g fill="#081f29">
+<path d="M0 510Q600 890 1200 500V800H0Z"/>
+<g transform="translate(55 300) scale(3)"><use href="#pine"/><use href="#pine" x="22" y="20"/><use href="#pine" x="48" y="36"/></g>
+<g transform="translate(1160 325) scale(2.8)"><use href="#pine"/><use href="#pine" x="-25" y="25"/><use href="#pine" x="-53" y="40"/></g>
+</g></svg></div>
+<nav><a href="index.html">← Home</a><small>Camp Half-Blood</small></nav>
+<main>
+<div class="label">✦ &nbsp; The claiming ceremony &nbsp; ✦</div>
+<h1>Who’s your godly parent?</h1>
+<div>Choose what feels most like you. Seven choices, thirteen possible matches.</div>
+<section id="quiz"></section>
+<p class="note">This Percy Jackson fan quiz includes the twelve Olympians and Hades. Hera and Artemis can claim you as a champion instead of a child.</p>
+</main>
+<script>
+const questions = [
+ ["Your capture-the-flag team is lost. What’s your move?",
+ "Call everyone together and take the lead.", "Slip ahead alone and look for tracks."],
+ ["An oracle gives you a cryptic warning. How do you respond?",
+ "Write it down and work through every clue.", "Trust my gut when the moment comes."],
+ ["Two friends are fighting over a quest spot. What do you do?",
+ "Suggest a fair contest to settle it.", "Find out why the quest matters to each of them."],
+ ["You have a free afternoon at camp. Where are you headed?",
+ "The workshop to make something I can use.", "The amphitheater to tell stories with friends."],
+ ["A storm traps your team in a cave. What keeps you going?",
+ "The thrill of finding a way out.", "Knowing everyone is counting on me."],
+ ["A rival cabin pulls a prank on yours. How do you react?",
+ "Go straight to their counselor and speak my mind.", "Wait for the perfect moment to surprise them."],
+ ["What would you most like to leave behind at camp?",
+ "A tradition campers will carry on for years.", "One unforgettable night people still talk about."]
+];
+// Each digit corresponds to the first (0) or second (1) choice above.
+const gods = [
+ ["Zeus","Sky and thunder","0000100","You step forward when everyone else hesitates. Your team trusts your decisiveness. Give quieter voices a chance to shape the plan, too."],
+ ["Hera","Marriage and family","0011100","You keep people together and take promises seriously. You’re the one who remembers why a camp tradition started."],
+ ["Poseidon","The sea","1100101","You follow your instincts and fiercely protect your crew. Even when you crave freedom, you’ll turn back for a friend."],
+ ["Demeter","The harvest","1010100","You show care through practical work. You notice who missed dinner and make sure there’s a plate waiting."],
+ ["Ares","War","0100001","You love a direct challenge. When a friend needs someone in their corner, you’re already there."],
+ ["Athena","Wisdom and strategy","0000110","You see patterns under pressure. Your best plans make room for every teammate’s strengths."],
+ ["Apollo","Music and prophecy","0111001","You’re drawn to the spotlight and quick to lift spirits. You can turn a rough day into a story everyone wants to hear."],
+ ["Artemis","The hunt and wilderness","1000010","You value independence and patient observation. You’d rather read a trail yourself than follow the crowd."],
+ ["Hephaestus","Fire and the forge","1000110","You solve problems with your hands. When equipment breaks, you see a chance to build something better."],
+ ["Aphrodite","Love and beauty","0111111","You pick up on feelings people try to hide. A small, thoughtful gesture is your way of making someone feel seen."],
+ ["Hermes","Travel and trickery","1100011","You improvise easily and love a clever shortcut. A locked gate just means it’s time to look for another entrance."],
+ ["Dionysus","Theater and revelry","1111001","You have a flair for the unexpected. You give people permission to drop the act and have fun."],
+ ["Hades","The Underworld","1011110","You listen more than you reveal. People trust you with difficult truths because you’re comfortable sitting with them."]
+];
+function match(answers){
+ // Prefer earlier choices when two profiles have the same total.
+ const score = god => answers.reduce((sum,a,i)=>sum+(a===god[2][i]?128+(64>>i):0),0);
+ return gods.reduce((best,g)=>score(g)>score(best)?g:best);
+}
+const panel=document.getElementById('quiz');
+let step=0;
+const picks=[];
+function render(){
+ const back='<button class="back">← Back</button>';
+ if(step===questions.length){
+  const [name,domain,,description]=match(picks);
+  const patron=['Hera','Artemis'].includes(name);
+  panel.innerHTML=`<div class="row">${patron?'Your divine patron':'Your godly parent'}${back}</div>
+  <h2 tabindex="-1">${name}</h2><strong>${domain}</strong><p>${description}</p>
+  <button class="restart">Take the quiz again</button>`;
+  panel.querySelector('.restart').onclick=()=>{step=0;picks.length=0;render()};
+ }else{
+  const [prompt,...options]=questions[step];
+  panel.innerHTML=`<div class="row">Question ${step+1} of ${questions.length}${step?back:''}</div>
+  <progress aria-label="Questions completed" value="${step}" max="${questions.length}"></progress>
+  <h2 tabindex="-1">${prompt}</h2>`+options.map((option,i)=>
+  `<button class="answer" aria-pressed="${picks[step]===String(i)}"><b>${i?'B':'A'}</b>${option}</button>`).join('');
+  panel.querySelectorAll('.answer').forEach((button,i)=>button.onclick=()=>{
+   picks[step++]=String(i);render();
+  });
+ }
+ if(step)panel.querySelector('.back').onclick=()=>{step--;render()};
+ if(step||picks.length)panel.querySelector('h2').focus();
+}
+render();
+</script>
+</body>
+</html>
